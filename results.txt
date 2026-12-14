@@ -1,0 +1,270 @@
+Python: 3.14.4 | pydantic-ai: 2.81.0
+Q1 no-key output: 'success (no tool calls)'
+Q2 tool output: '{"get_balance":"Simulated account a: 420"}' | observed calls: ['a']
+Q3 missing provider credentials: UserError: Set the `OPENAI_API_KEY` environment variable or pass it via `OpenAIProvider(api_key=...)` to use the OpenAI provider. To try Pydantic AI without an API key, use the built-in test model: `Agent('test')`. See https://pydantic.dev/docs/ai/guides/testing/
+Traceback (most recent call last):
+  File "<project>/validate.py", line 28, in error_case
+    fn()
+    ~~^^
+  File "<project>/validate.py", line 53, in <lambda>
+    error_case('Q3 missing provider credentials', lambda: Agent('openai:gpt-6.1-sol').run_sync('Hello'))
+                                                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/agent/__init__.py", line 1327, in __init__
+    self._model = models.infer_model(model)
+                  ~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/models/__init__.py", line 4264, in infer_model
+    provider = provider_factory(provider_name)
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/providers/__init__.py", line 487, in infer_provider
+    return provider_class()
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/providers/openai.py", line 296, in __init__
+    raise missing_api_key_error(
+    ...<2 lines>...
+    )
+pydantic_ai.exceptions.UserError: Set the `OPENAI_API_KEY` environment variable or pass it via `OpenAIProvider(api_key=...)` to use the OpenAI provider. To try Pydantic AI without an API key, use the built-in test model: `Agent('test')`. See https://pydantic.dev/docs/ai/guides/testing/
+P1 missing output type: UserError: A deferred tool call was present, but `DeferredToolRequests` is not among output types. To resolve this, add `DeferredToolRequests` to the list of output types for this agent, or use a `HandleDeferredToolCalls` capability to handle deferred tool calls inline.
+Traceback (most recent call last):
+  File "<project>/validate.py", line 28, in error_case
+    fn()
+    ~~^^
+  File "<project>/validate.py", line 67, in <lambda>
+    error_case('P1 missing output type', lambda: bad_agent.run_sync('Archive the draft'))
+                                                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/agent/abstract.py", line 979, in run_sync
+    return _utils.run_until_complete(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.run(
+        ^^^^^^^^^
+    ...<24 lines>...
+        )
+        ^
+    )
+    ^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_utils.py", line 120, in run_until_complete
+    return _graph_run_until_complete(coro)
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/_utils.py", line 121, in run_until_complete
+    return loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/agent/abstract.py", line 814, in run
+    node = await agent_run.next(node)  # pyright: ignore[reportArgumentType]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 739, in next
+    return await self._run_node_with_hooks(node, self._stream_and_advance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 644, in _run_node_with_hooks
+    result = await lifecycle(node)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 623, in lifecycle
+    result = await step_fn(lifecycle_node)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 818, in _stream_and_advance
+    return await self._advance_graph(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 525, in _advance_graph
+    task = await self._graph_run.next(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 603, in next
+    return await anext(self)
+           ^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 576, in __anext__
+    raise self._next.error
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 892, in _run_tracked_task
+    result = await self._run_task(t_)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 950, in _run_task
+    output = await node.call(step_context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/step.py", line 253, in _call_node
+    return await node.run(GraphRunContext(state=ctx.state, deps=ctx.deps))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6057, in run
+    async with self.stream(ctx):
+               ~~~~~~~~~~~^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 221, in __aexit__
+    await anext(self.gen)
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6085, in stream
+    async for _event in stream:
+        pass
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/combined.py", line 812, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/abstract.py", line 1427, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/abstract.py", line 1427, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_run_context.py", line 190, in dispatch_event_stream
+    async for event in stream:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        yield ctx._event_stream_replacements.pop(event_id, event)  # pyright: ignore[reportPrivateUsage]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 342, in _with_event_stream_buffer
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6125, in _run_stream
+    async for event in events:
+        self.model_response.workspace_ref = ctx.deps.workspace_ref
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6191, in _handle_response
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6435, in _handle_tool_calls
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 609, in process_tool_calls
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 803, in run
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1597, in _finalize_deferred
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1865, in _resolve_deferred_calls
+    self._end_on_deferred_tool_requests(deferred_tool_requests)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1900, in _end_on_deferred_tool_requests
+    raise exceptions.UserError(
+    ...<3 lines>...
+    )
+pydantic_ai.exceptions.UserError: A deferred tool call was present, but `DeferredToolRequests` is not among output types. To resolve this, add `DeferredToolRequests` to the list of output types for this agent, or use a `HandleDeferredToolCalls` capability to handle deferred tool calls inline.
+P2 restored: archive_draft pyd_ai_tool_call_id__archive_draft | bytes: 2103
+P3 invalid call ID: ValueError: `approvals` contains tool call IDs not in this `DeferredToolRequests.approvals`: ['wrong_id']
+Traceback (most recent call last):
+  File "<project>/validate.py", line 28, in error_case
+    fn()
+    ~~^^
+  File "<project>/validate.py", line 90, in <lambda>
+    error_case('P3 invalid call ID', lambda: requests.build_results(approvals={'wrong_id': True}))
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_deferred.py", line 137, in build_results
+    raise ValueError(
+        f'`approvals` contains tool call IDs not in this `DeferredToolRequests.approvals`: {sorted(extra_approvals)}'
+    )
+ValueError: `approvals` contains tool call IDs not in this `DeferredToolRequests.approvals`: ['wrong_id']
+P4 deny: '{"archive_draft":"Rejected in validation test"}' | effects: []
+P2 restored: archive_draft pyd_ai_tool_call_id__archive_draft | bytes: 2104
+P5 approve: '{"archive_draft":"archived"}' | effects: ['archived']
+H1 inline policy: '{"archive_draft":"Blocked by policy"}' | effects: []
+H2 optional token; unresolved approval: UserError: A deferred tool call was present, but `DeferredToolRequests` is not among output types. To resolve this, add `DeferredToolRequests` to the list of output types for this agent, or use a `HandleDeferredToolCalls` capability to handle deferred tool calls inline.
+Traceback (most recent call last):
+  File "<project>/validate.py", line 28, in error_case
+    fn()
+    ~~^^
+  File "<project>/validate.py", line 142, in <lambda>
+    error_case('H2 optional token; unresolved approval', lambda: agent.run_sync('Archive the draft'))
+                                                                 ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/agent/abstract.py", line 979, in run_sync
+    return _utils.run_until_complete(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.run(
+        ^^^^^^^^^
+    ...<24 lines>...
+        )
+        ^
+    )
+    ^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_utils.py", line 120, in run_until_complete
+    return _graph_run_until_complete(coro)
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/_utils.py", line 121, in run_until_complete
+    return loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/agent/abstract.py", line 814, in run
+    node = await agent_run.next(node)  # pyright: ignore[reportArgumentType]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 739, in next
+    return await self._run_node_with_hooks(node, self._stream_and_advance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 644, in _run_node_with_hooks
+    result = await lifecycle(node)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 623, in lifecycle
+    result = await step_fn(lifecycle_node)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 818, in _stream_and_advance
+    return await self._advance_graph(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/run.py", line 525, in _advance_graph
+    task = await self._graph_run.next(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 603, in next
+    return await anext(self)
+           ^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 576, in __anext__
+    raise self._next.error
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 892, in _run_tracked_task
+    result = await self._run_task(t_)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/graph_builder.py", line 950, in _run_task
+    output = await node.call(step_context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_graph/step.py", line 253, in _call_node
+    return await node.run(GraphRunContext(state=ctx.state, deps=ctx.deps))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6057, in run
+    async with self.stream(ctx):
+               ~~~~~~~~~~~^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 221, in __aexit__
+    await anext(self.gen)
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6085, in stream
+    async for _event in stream:
+        pass
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/combined.py", line 812, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/abstract.py", line 1427, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/abstract.py", line 1427, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/capabilities/abstract.py", line 1427, in wrap_run_event_stream
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_run_context.py", line 190, in dispatch_event_stream
+    async for event in stream:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        yield ctx._event_stream_replacements.pop(event_id, event)  # pyright: ignore[reportPrivateUsage]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 342, in _with_event_stream_buffer
+    async for event in stream:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6125, in _run_stream
+    async for event in events:
+        self.model_response.workspace_ref = ctx.deps.workspace_ref
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6191, in _handle_response
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_agent_graph.py", line 6435, in _handle_tool_calls
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 609, in process_tool_calls
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 803, in run
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1597, in _finalize_deferred
+    async for event in events:
+        yield event
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1865, in _resolve_deferred_calls
+    self._end_on_deferred_tool_requests(deferred_tool_requests)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/.venv/lib/python3.14/site-packages/pydantic_ai/_tool_execution.py", line 1900, in _end_on_deferred_tool_requests
+    raise exceptions.UserError(
+    ...<3 lines>...
+    )
+pydantic_ai.exceptions.UserError: A deferred tool call was present, but `DeferredToolRequests` is not among output types. To resolve this, add `DeferredToolRequests` to the list of output types for this agent, or use a `HandleDeferredToolCalls` capability to handle deferred tool calls inline.
+H2 observed handler tokens: [None] | effects: []
+H3 before approval: waiting; no side effect
+H3 after approval: '{"archive_draft":"archived"}' | effects: ['archived']
+Unexpected failed test groups: 0
